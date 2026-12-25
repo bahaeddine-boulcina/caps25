@@ -92,7 +92,6 @@ async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount
           quantity: 1,
         },
       ],
-      currency: 'dzd',
       success_url: CHARGILY_SUCCESS_URL,
       failure_url: CHARGILY_FAILURE_URL,
       payment_method: 'edahabia',
