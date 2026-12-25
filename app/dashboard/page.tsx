@@ -11,6 +11,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
+import Link from 'next/link';
 import { useLang } from '@/components/lang-provider';
 
 const API_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
@@ -28,6 +29,9 @@ interface Submission {
   chargilyAmount: number | null;
   paymentMethod: string | null;
   failureReason: string | null;
+  email: string | null;
+  phone: string | null;
+  tshirtNumber: number | null;
 }
 
 interface Stats { total: number; pending: number; accepted: number; denied: number; }
@@ -187,8 +191,26 @@ export default function DashboardPage() {
     }
   }
 
-  function doPrint() {
-    const filtered = filteredSubmissions();
+  async function doPrint() {
+    // Fetch ALL submissions for print (no pagination)
+    let allPrintSubmissions: Submission[] = [];
+    try {
+      const params = new URLSearchParams();
+      if (currentFilter !== 'all') params.append('status', currentFilter);
+      if (currentSearch) params.append('search', currentSearch);
+      params.append('page', '1');
+      params.append('limit', '1000'); // Large limit to get all
+
+      const response = await fetch(`${API_URL}/api/submissions?${params.toString()}`);
+      if (!response.ok) throw new Error('Failed to fetch submissions for print');
+      const data: PageData = await response.json();
+      allPrintSubmissions = data.submissions || [];
+    } catch (e) {
+      console.warn('Failed to fetch all submissions for print', e);
+      allPrintSubmissions = filteredSubmissions();
+    }
+
+    const filtered = allPrintSubmissions;
     const rows = filtered.map((sub, index) => `
       <tr>
         <td>${index + 1}</td>
@@ -200,6 +222,9 @@ export default function DashboardPage() {
         <td>${sub.paymentMethod || '—'}</td>
         <td>${sub.chargilyAmount !== null ? sub.chargilyAmount + ' DZD' : '—'}</td>
         ${sub.failureReason ? `<td>${escapeHtml(sub.failureReason)}</td>` : '<td>—</td>'}
+        <td>${sub.tshirtNumber !== null ? sub.tshirtNumber : '—'}</td>
+        ${sub.email ? `<td>${escapeHtml(sub.email)}</td>` : '<td>—</td>'}
+        ${sub.phone ? `<td>${escapeHtml(sub.phone)}</td>` : '<td>—</td>'}
       </tr>
     `).join('');
 
@@ -247,6 +272,9 @@ export default function DashboardPage() {
               <th>${t('paymentMethod')}</th>
               <th>${t('paymentAmount')}</th>
               <th>${t('failureReasonTitle')}</th>
+              <th>${t('tshirtNumber')}</th>
+              <th>${t('email')}</th>
+              <th>${t('phone')}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -273,6 +301,11 @@ export default function DashboardPage() {
 
     return () => stopPolling();
   }, []);
+
+  // Reload submissions when page changes
+  useEffect(() => {
+    loadSubmissions();
+  }, [currentPage]);
 
   // Re-render filter title / tab labels when language changes
   useEffect(() => {
@@ -365,6 +398,9 @@ export default function DashboardPage() {
           <button type="button" className="btn btn-outline" id="print-btn" onClick={doPrint}>
             {t('printList')}
           </button>
+          <Link href="/tshirt-print" className="btn btn-primary">
+            {t('printTshirts')}
+          </Link>
         </div>
       </div>
 
@@ -471,6 +507,24 @@ export default function DashboardPage() {
               <div className="detail-row">
                 <span className="detail-label">{t('failureReasonTitle')}:</span>
                 <span className="detail-value">{selectedSubmission.failureReason}</span>
+              </div>
+            )}
+            {selectedSubmission && selectedSubmission.email && (
+              <div className="detail-row">
+                <span className="detail-label">{t('email')}:</span>
+                <span className="detail-value">{selectedSubmission.email}</span>
+              </div>
+            )}
+            {selectedSubmission && selectedSubmission.phone && (
+              <div className="detail-row">
+                <span className="detail-label">{t('phone')}:</span>
+                <span className="detail-value">{selectedSubmission.phone}</span>
+              </div>
+            )}
+            {selectedSubmission && selectedSubmission.tshirtNumber !== null && (
+              <div className="detail-row">
+                <span className="detail-label">{t('tshirtNumber')}:</span>
+                <span className="detail-value">#{selectedSubmission.tshirtNumber}</span>
               </div>
             )}
           </div>

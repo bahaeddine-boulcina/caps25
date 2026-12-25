@@ -18,7 +18,7 @@ function applyLang(lang: Lang) {
 }
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('en');
+  const [lang, setLangState] = useState<Lang>('fr');
 
   useEffect(() => {
     try {

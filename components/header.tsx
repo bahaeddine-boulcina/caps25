@@ -20,8 +20,8 @@ export function Header() {
               value={lang}
               onChange={(e) => setLang(e.target.value as 'en' | 'fr' | 'ar')}
             >
-              <option value="en">English</option>
               <option value="fr">Français</option>
+              <option value="en">English</option>
               <option value="ar">العربية</option>
             </select>
           </div>

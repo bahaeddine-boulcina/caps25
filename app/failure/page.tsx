@@ -20,6 +20,9 @@ interface Submission {
   chargilyAmount: number | null;
   paymentMethod: string | null;
   failureReason: string | null;
+  email: string | null;
+  phone: string | null;
+  tshirtNumber: number | null;
 }
 
 export default function FailurePage() {
@@ -104,6 +107,14 @@ export default function FailurePage() {
           <div className="receipt-row">
             <span className="receipt-label">{t('transactionId')}:</span>
             <span className="receipt-value">{submission.chargilyPaymentId || t('transactionIdN/A')}</span>
+          </div>
+          <div className="receipt-row">
+            <span className="receipt-label">{t('email')}:</span>
+            <span className="receipt-value">{submission.email || '—'}</span>
+          </div>
+          <div className="receipt-row">
+            <span className="receipt-label">{t('phone')}:</span>
+            <span className="receipt-value">{submission.phone || '—'}</span>
           </div>
           <div className="receipt-row">
             <span className="receipt-label">{t('statusLabel')}:</span>

@@ -24,6 +24,9 @@ export async function POST(req: Request) {
     const paymentStatus = data?.status || data?.payment_status;
     const paymentMethod = data?.payment_method || data?.method;
     const failureReason = data?.failure_reason || data?.failure_reason_text || data?.error_message;
+    // Chargily may send customer details in the webhook
+    const customerEmail = data?.customer_email || data?.email || data?.customer?.email;
+    const customerPhone = data?.customer_phone || data?.phone || data?.customer?.phone;
 
     if (!checkoutId) {
       return NextResponse.json({ error: 'Missing checkout_id' }, { status: 400 });
@@ -74,6 +77,14 @@ export async function POST(req: Request) {
 
     if (failureReason) {
       updatePayload.failure_reason = failureReason;
+    }
+
+    if (customerEmail) {
+      updatePayload.email = customerEmail;
+    }
+
+    if (customerPhone) {
+      updatePayload.phone = customerPhone;
     }
 
     const { error: updateError } = await supabaseAdmin

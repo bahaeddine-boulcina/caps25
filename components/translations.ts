@@ -33,6 +33,21 @@ export const translations: Record<Lang, Record<string, string>> = {
     failureReasonTitle: "Payment Failure Reason",
     tryAgain: "Try Again",
 
+    email: "Email",
+    phone: "Phone",
+    tshirtNumber: "T-Shirt Number",
+    participantNumber: "Participant Number",
+    printReceipt: "Print Receipt",
+    downloadReceipt: "Download Receipt",
+    download: "Download",
+    tshirtPrintTitle: "T-Shirt Print",
+    tshirtPrintDescription: "Print t-shirt numbers and names for all registered participants.",
+    printTshirts: "Print T-Shirts",
+    backToDashboard: "Back to Dashboard",
+    participantList: "Participant List",
+    errEmailInvalid: "Please enter a valid email address.",
+    errPhoneInvalid: "Please enter a valid phone number.",
+
     // Status page fields
     paymentSuccessTitle: "Payment Successful",
     paymentSuccessMessage:
@@ -57,7 +72,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     errLastNameLength: "Last name must be between 2 and 50 characters.",
     errDobRequired: "Please enter your date of birth.",
     errDobPast: "Date of birth must be in the past.",
-    errDobAge: "You must be at least 8 years old to subscribe.",
+    errDobAge: "You must be at least 18 years old to subscribe.",
     errPaymentRequired: "Please enter a payment amount.",
     errPaymentInvalid: "Please enter a valid amount.",
     errCaptchaRequired: "Please complete the CAPTCHA verification.",
@@ -156,6 +171,21 @@ export const translations: Record<Lang, Record<string, string>> = {
     failureReasonTitle: "Raison de l'échec du paiement",
     tryAgain: "Réessayer",
 
+    email: "E-mail",
+    phone: "Téléphone",
+    tshirtNumber: "Numéro de t-shirt",
+    participantNumber: "Numéro de participant",
+    printReceipt: "Imprimer le reçu",
+    downloadReceipt: "Télécharger le reçu",
+    download: "Télécharger",
+    tshirtPrintTitle: "Impression T-Shirt",
+    tshirtPrintDescription: "Imprimer les numéros et noms des t-shirts pour tous les participants inscrits.",
+    printTshirts: "Imprimer les T-Shirts",
+    backToDashboard: "Retour au tableau de bord",
+    participantList: "Liste des participants",
+    errEmailInvalid: "Veuillez entrer une adresse e-mail valide.",
+    errPhoneInvalid: "Veuillez entrer un numéro de téléphone valide.",
+
     successTitle: "Merci pour votre inscription !",
     successMessage: "Votre inscription au Marathon Trek a été enregistrée. Votre paiement est en cours de vérification.",
 
@@ -171,7 +201,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     errLastNameLength: "Le nom de famille doit contenir entre 2 et 50 caractères.",
     errDobRequired: "Veuillez entrer votre date de naissance.",
     errDobPast: "La date de naissance doit être dans le passé.",
-    errDobAge: "Vous devez avoir au moins 8 ans pour vous inscrire.",
+    errDobAge: "Vous devez avoir au moins 18 ans pour vous inscrire.",
     errPaymentRequired: "Veuillez entrer un montant de paiement.",
     errPaymentInvalid: "Veuillez entrer un montant valide.",
     errCaptchaRequired: "Veuillez compléter la vérification CAPTCHA.",
@@ -268,6 +298,21 @@ export const translations: Record<Lang, Record<string, string>> = {
     failureReasonTitle: "سبب فشل الدفع",
     tryAgain: "محاولة مرة أخرى",
 
+    email: "البريد الإلكتروني",
+    phone: "الهاتف",
+    tshirtNumber: "رقم التيشيرت",
+    participantNumber: "رقم المشارك",
+    printReceipt: "طباعة الإيصال",
+    downloadReceipt: "تحميل الإيصال",
+    download: "تحميل",
+    tshirtPrintTitle: "طباعة التيشيرت",
+    tshirtPrintDescription: "طباعة أرقام وأسماء التيشيرت لجميع المشاركين المسجلين.",
+    printTshirts: "طباعة التيشيرت",
+    backToDashboard: "العودة إلى لوحة التحكم",
+    participantList: "قائمة المشاركين",
+    errEmailInvalid: "الرجاء إدخال بريد إلكتروني صالح.",
+    errPhoneInvalid: "الرجاء إدخال رقم هاتف صالح.",
+
     successTitle: "شكرًا على اشتراكك!",
     successMessage: "تم استلام تسجيلك في ماراثون التريك. يتم التحقق من دفعتك.",
 
@@ -283,7 +328,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     errLastNameLength: "يجب أن يكون الاسم الأخير بين حرفين و50 حرفًا.",
     errDobRequired: "الرجاء إدخال تاريخ الميلاد.",
     errDobPast: "يجب أن يكون تاريخ الميلاد في الماضي.",
-    errDobAge: "يجب أن لا يقل عمرك عن 8 سنوات للاشتراك.",
+    errDobAge: "يجب أن لا يقل عمرك عن 18 سنة للاشتراك.",
     errPaymentRequired: "الرجاء إدخال مبلغ الدفع.",
     errPaymentInvalid: "الرجاء إدخال مبلغ صالح.",
     errCaptchaRequired: "الرجاء إكمال التحقق من الكابتشا.",
@@ -351,5 +396,5 @@ export function getLangFromNavigator(): Lang {
   const lang = navigator.language?.toLowerCase();
   if (lang?.startsWith('ar')) return 'ar';
   if (lang?.startsWith('fr')) return 'fr';
-  return 'en';
+  return 'fr';
 }

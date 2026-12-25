@@ -67,13 +67,14 @@ function parseDob(value: string | undefined): Date | null {
 // ---------------------------------------------------------------------------
 // Chargily helper: create checkout session
 // ---------------------------------------------------------------------------
-async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount, successUrl, failureUrl }: {
+async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount, successUrl, failureUrl, locale }: {
   firstName: string;
   lastName: string;
   dateOfBirth: string;
   amount: number;
   successUrl: string;
   failureUrl: string;
+  locale: string;
 }) {
   if (!CHARGILY_API_KEY) throw new Error('Chargily API key not configured');
   if (!CHARGILY_PRICE_ID) throw new Error('Chargily price ID not configured');
@@ -94,7 +95,7 @@ async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount
       success_url: successUrl,
       failure_url: failureUrl,
       payment_method: 'edahabia',
-      locale: 'en',
+      locale,
       metadata: {
         first_name: firstName,
         last_name: lastName,
@@ -164,8 +165,11 @@ export async function POST(req: Request) {
       lastName?: string;
       dateOfBirth?: string;
       amount?: number;
+      lang?: string;
+      email?: string;
+      phone?: string;
     };
-    const { firstName, lastName, dateOfBirth, amount } = body;
+    const { firstName, lastName, dateOfBirth, amount, lang, email, phone } = body;
 
     if (!firstName || !lastName || !dateOfBirth) {
       return NextResponse.json(
@@ -190,11 +194,12 @@ export async function POST(req: Request) {
       );
     }
 
+    // Task 4: Minimum age 18+
     const ageMs = today.getTime() - dob.getTime();
     const ageYears = ageMs / (1000 * 60 * 60 * 24 * 365.25);
-    if (ageYears < 8) {
+    if (ageYears < 18) {
       return NextResponse.json(
-        { error: 'You must be at least 8 years old to subscribe' },
+        { error: 'You must be at least 18 years old to subscribe' },
         { status: 400 },
       );
     }
@@ -202,10 +207,13 @@ export async function POST(req: Request) {
     // Static price: 2000 DZD
     const amountNum = 2000;
 
+    // Determine locale for Chargily based on website language
+    const locale = lang === 'ar' ? 'ar' : lang === 'fr' ? 'fr' : 'en';
+
     // Check for duplicate (same name + DOB, regardless of payment status)
     const existing = await supabaseAdmin
       .from('submissions')
-      .select('id, payment_status, chargily_checkout_id')
+      .select('id, payment_status, chargily_checkout_id, tshirt_number')
       .eq('first_name', trimmedFirst)
       .eq('last_name', trimmedLast)
       .eq('date_of_birth', dateOfBirth)
@@ -235,11 +243,21 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date();
 
+    // Task 8: Auto-increment tshirt_number starting from 1
+    const { data: maxTshirt } = await supabaseAdmin
+      .from('submissions')
+      .select('tshirt_number')
+      .order('tshirt_number', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const tshirtNumber = (maxTshirt?.tshirt_number ?? 0) + 1;
+
     // Build success/failure URLs with submission_id so the return pages can show details
     const successUrl = `${APP_URL}/success?submission_id=${id}`;
     const failureUrl = `${APP_URL}/failure?submission_id=${id}`;
 
-    // Create submission as pending
+    // Create submission as pending with email, phone, tshirt_number
     const { error: insertError } = await supabaseAdmin.from('submissions').insert({
       id,
       first_name: trimmedFirst,
@@ -248,6 +266,9 @@ export async function POST(req: Request) {
       submitted_at: now.toISOString(),
       payment_status: 'pending',
       chargily_amount: amountNum,
+      email: email || null,
+      phone: phone || null,
+      tshirt_number: tshirtNumber,
     });
 
     if (insertError) {
@@ -261,10 +282,10 @@ export async function POST(req: Request) {
     // Diagnostics: confirm key is present (masked) and which base URL is used
     const keyPrefix = CHARGILY_API_KEY.substring(0, 8);
     console.log(
-      `[Chargily] API key present: ${CHARGILY_API_KEY.length > 0}, prefix: ${keyPrefix}..., base: ${CHARGILY_API_BASE}`,
+      `[Chargily] API key present: ${CHARGILY_API_KEY.length > 0}, prefix: ${keyPrefix}..., base: ${CHARGILY_API_BASE}, locale: ${locale}`,
     );
 
-    // Create Chargily checkout session with submission-aware URLs
+    // Create Chargily checkout session with submission-aware URLs and locale
     let chargilyData: any;
     try {
       chargilyData = await createChargilyCheckout({
@@ -274,6 +295,7 @@ export async function POST(req: Request) {
         amount: amountNum,
         successUrl,
         failureUrl,
+        locale,
       });
     } catch (err) {
       console.error('Chargily checkout error:', err);
@@ -313,6 +335,9 @@ export async function POST(req: Request) {
           submittedAt: now.toISOString(),
           paymentStatus: 'pending',
           chargilyCheckoutId: chargilyData.id,
+          email,
+          phone,
+          tshirtNumber,
         },
       },
       { status: 201 },

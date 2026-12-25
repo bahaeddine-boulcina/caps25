@@ -20,6 +20,9 @@ function toCamel(row: any) {
     chargilyAmount: row.chargily_amount,
     paymentMethod: row.payment_method,
     failureReason: row.failure_reason,
+    email: row.email,
+    phone: row.phone,
+    tshirtNumber: row.tshirt_number,
   };
 }
 

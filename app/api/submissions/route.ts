@@ -21,6 +21,9 @@ function toCamel(row: any) {
     chargilyAmount: row.chargily_amount,
     paymentMethod: row.payment_method,
     failureReason: row.failure_reason,
+    email: row.email,
+    phone: row.phone,
+    tshirtNumber: row.tshirt_number,
   };
 }
 
@@ -93,10 +96,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Supabase service client not configured' }, { status: 500 });
     }
 
-    const { firstName, lastName, dateOfBirth } = (await req.json()) as {
+    const { firstName, lastName, dateOfBirth, email, phone } = (await req.json()) as {
       firstName?: string;
       lastName?: string;
       dateOfBirth?: string;
+      email?: string;
+      phone?: string;
     };
 
     if (!firstName || !lastName || !dateOfBirth) {
@@ -117,8 +122,8 @@ export async function POST(req: Request) {
 
     const ageMs = today.getTime() - dob.getTime();
     const ageYears = ageMs / (1000 * 60 * 60 * 24 * 365.25);
-    if (ageYears < 8) {
-      return NextResponse.json({ error: 'You must be at least 8 years old to subscribe' }, { status: 400 });
+    if (ageYears < 18) {
+      return NextResponse.json({ error: 'You must be at least 18 years old to subscribe' }, { status: 400 });
     }
 
     const existing = await supabaseAdmin
@@ -142,6 +147,15 @@ export async function POST(req: Request) {
 
     const id = crypto.randomUUID();
 
+    // Auto-increment tshirt_number
+    const { data: maxTshirt } = await supabaseAdmin
+      .from('submissions')
+      .select('tshirt_number')
+      .order('tshirt_number', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const tshirtNumber = (maxTshirt?.tshirt_number ?? 0) + 1;
+
     const { data, error } = await supabaseAdmin
       .from('submissions')
       .insert({
@@ -149,6 +163,9 @@ export async function POST(req: Request) {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         date_of_birth: dateOfBirth,
+        email: email || null,
+        phone: phone || null,
+        tshirt_number: tshirtNumber,
         payment_status: 'pending',
       })
       .select()

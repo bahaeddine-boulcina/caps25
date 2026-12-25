@@ -17,6 +17,7 @@ export default function LoginPage() {
   const { lang, t } = useLang();
   const [submitting, setSubmitting] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [loginSuccess, setLoginSuccess] = useState<boolean>(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,14 +44,21 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || t('invalidCredentials'));
+        setLoginError(data.error || t('invalidCredentials'));
+        setSubmitting(false);
+        return;
       }
 
+      // Show success message briefly before redirecting to dashboard
+      setLoginError(null);
+      setLoginSuccess(true);
+
       // Server set the httpOnly session cookie. Redirect to dashboard.
-      window.location.href = '/dashboard';
+      setTimeout(() => {
+        window.location.href = '/dashboard';
+      }, 800);
     } catch (error) {
       setLoginError((error as Error).message);
-    } finally {
       setSubmitting(false);
     }
   }
@@ -101,6 +109,13 @@ export default function LoginPage() {
           </div>
         </div>
 
+        {loginSuccess && (
+          <div id="login-success-message" className="success-message" role="alert" aria-live="polite">
+            <div className="success-check">&#10003;</div>
+            <h3>{t('successTitleLogin')}</h3>
+            <p id="login-success-message-text">{t('redirecting')}</p>
+          </div>
+        )}
         {loginError && (
           <div id="login-error-message" className="error-message" role="alert" aria-live="polite">
             <div className="error-icon">&#9888;</div>

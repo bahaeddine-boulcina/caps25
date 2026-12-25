@@ -545,19 +545,32 @@ a {
 
 /* Payment image button */
 .pay-image-btn {
-  display: block;
-  margin: 0 auto;
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-brand);
+  /* subtle outer line so the button reads as clickable */
+  outline: 1px solid rgba(46, 125, 91, 0.3);
+  outline-offset: 3px;
   background: transparent;
   padding: 0;
   cursor: pointer;
   width: fit-content;
   max-width: 100%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin: 0 auto;
 }
 
 .pay-image-btn:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+  border-color: var(--color-border);
+}
+
+.pay-image-btn:hover:not(:disabled) {
+  border-color: var(--color-brand-dark);
+  outline-color: rgba(46, 125, 91, 0.55);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 .pay-image-btn img {

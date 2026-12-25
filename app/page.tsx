@@ -161,7 +161,7 @@ export default function RegistrationPage() {
 
     const ageMs = today.getTime() - dobDate.getTime();
     const ageYears = ageMs / (1000 * 60 * 60 * 24 * 365.25);
-    if (ageYears < 8) {
+    if (ageYears < 18) {
       setError(t('errDobAge'));
       return false;
     }
@@ -294,7 +294,22 @@ export default function RegistrationPage() {
     }
 
     const dob = getSelectedDob();
-    const amount = 2000; // Static price: 2000 DZD
+    const email = (document.getElementById('email') as HTMLInputElement).value.trim();
+    const phone = (document.getElementById('phone') as HTMLInputElement).value.trim();
+
+    // Basic email validation
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('email', t('errEmailInvalid'));
+      return;
+    }
+    showSuccess('email');
+
+    // Basic phone validation
+    if (phone && !/^[\+]?[\d\s\-\(\)]{7,}$/.test(phone)) {
+      showError('phone', t('errPhoneInvalid'));
+      return;
+    }
+    showSuccess('phone');
 
     const chargilyError = document.getElementById('chargily-error')!;
     chargilyError.textContent = '';
@@ -309,7 +324,10 @@ export default function RegistrationPage() {
           firstName: (document.getElementById('first-name') as HTMLInputElement).value.trim(),
           lastName: (document.getElementById('last-name') as HTMLInputElement).value.trim(),
           dateOfBirth: dob,
-          amount,
+          amount: 2000,
+          lang,
+          email,
+          phone,
         }),
       });
 
@@ -395,6 +413,38 @@ export default function RegistrationPage() {
               </select>
             </div>
             <span className="form-feedback" id="date-of-birth-error"></span>
+          </div>
+
+          {/* Email field */}
+          <div className="form-group form-group-full">
+            <label htmlFor="email" className="form-label">{t('email')}</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              className="form-input"
+              autoComplete="email"
+              placeholder={t('email')}
+              onBlur={() => clearFeedback('email')}
+              onInput={() => clearFeedback('email')}
+            />
+            <span className="form-feedback" id="email-error"></span>
+          </div>
+
+          {/* Phone field */}
+          <div className="form-group form-group-full">
+            <label htmlFor="phone" className="form-label">{t('phone')}</label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              className="form-input"
+              autoComplete="tel"
+              placeholder={t('phone')}
+              onBlur={() => clearFeedback('phone')}
+              onInput={() => clearFeedback('phone')}
+            />
+            <span className="form-feedback" id="phone-error"></span>
           </div>
 
           {/* Static price display */}

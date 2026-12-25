@@ -40,6 +40,9 @@ create table if not exists submissions (
   payment_method text,           -- e.g., 'edahabia', 'CIB' (set by webhook)
   failure_reason text,           -- reason for payment failure (set by webhook)
   chargily_paid_at timestamptz,  -- set by webhook
+  email text,                    -- customer email (from checkout form or Chargily webhook)
+  phone text,                    -- customer phone (from checkout form or Chargily webhook)
+  tshirt_number integer,         -- auto-increment number for t-shirt printing
   created_at timestamptz default now()
 );
 
