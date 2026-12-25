@@ -413,7 +413,7 @@ export default function RegistrationPage() {
               onClick={createCheckout}
             >
               <img
-                src="https://cdn.chargily.com/images/edahabia-logo.png"
+                src="https://cawjijel.dz/images/payment/logo_cib.jpg"
                 alt="Pay with Edahabia / CIB"
                 width="220"
                 height="50"
