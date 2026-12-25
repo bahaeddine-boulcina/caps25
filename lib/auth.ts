@@ -84,8 +84,8 @@ export function clearSessionCookie(response: Response): void {
 /** Read the session token from the httpOnly cookie. */
 export async function getSessionToken(): Promise<string | null> {
   const store = await cookies();
-  const token = store.get(COOKIE_NAME);
-  return typeof token === 'string' ? token : null;
+  const cookie = store.get(COOKIE_NAME);
+  return cookie?.value ?? null;
 }
 
 /** Verify the current request's session. Returns { admin } or null. */
