@@ -863,6 +863,7 @@ a {
 /* --- Status badges --- */
 .status-badge {
   display: inline-block;
+  width: fit-content;
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
   font-size: 0.75rem;
@@ -870,6 +871,7 @@ a {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-top: 0.5rem;
+  white-space: nowrap;
 }
 
 .status-pending {
