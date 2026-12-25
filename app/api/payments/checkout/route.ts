@@ -88,7 +88,7 @@ async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount
     body: JSON.stringify({
       items: [
         {
-          price_id: CHARGILY_PRICE_ID,
+          price: CHARGILY_PRICE_ID,
           quantity: 1,
         },
       ],
