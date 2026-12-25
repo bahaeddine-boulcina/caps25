@@ -15,7 +15,7 @@ import { hashPassword, verifyPassword } from '@/lib/auth';
 // ---------------------------------------------------------------------------
 // Chargily configuration
 // ---------------------------------------------------------------------------
-// Chargily Pay API key — use your public/publishable key for checkout creation
+// Chargily Pay API key — use your secret key for checkout creation
 const CHARGILY_API_KEY = process.env.CHARGILY_API_KEY || '';
 // Correct Chargily Pay API base URL per https://dev.chargily.com/pay-v2/ docs.
 // Test: https://pay.chargily.net/test/api/v2
@@ -92,6 +92,7 @@ async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount
           quantity: 1,
         },
       ],
+      currency: 'dzd',
       success_url: CHARGILY_SUCCESS_URL,
       failure_url: CHARGILY_FAILURE_URL,
       payment_method: 'edahabia',
