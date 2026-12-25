@@ -3,23 +3,28 @@
  *
  * Usage:
  *   ADMIN_USERNAME=admin ADMIN_PASSWORD=... SESSION_SECRET=... \
- *   DATABASE_URL="..." node scripts/seed-admin.js
+ *   SUPABASE_URL="..." SUPABASE_SERVICE_ROLE_KEY="..." \
+ *   node scripts/seed-admin.js
  *
- * Reads DATABASE_URL directly (pg) so it works without the Supabase client.
  * Idempotent: does nothing if a user with ADMIN_USERNAME already exists.
  */
 
 import 'dotenv/config';
-import { Pool } from 'pg';
+import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
-const DATABASE_URL = process.env.DATABASE_URL;
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const PEPPER = process.env.SESSION_SECRET || '';
 
-if (!DATABASE_URL) {
-  console.error('DATABASE_URL is required');
+if (!SUPABASE_URL) {
+  console.error('SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) is required');
+  process.exit(1);
+}
+if (!SUPABASE_SERVICE_ROLE_KEY) {
+  console.error('SUPABASE_SERVICE_ROLE_KEY is required');
   process.exit(1);
 }
 if (!ADMIN_PASSWORD || ADMIN_PASSWORD === 'CHANGE_ME') {
@@ -41,31 +46,44 @@ function hashPassword(password) {
   return `pbkdf2:${salt}:${ITERATIONS}:${derived.toString('hex')}`;
 }
 
-const pool = new Pool({ connectionString: DATABASE_URL, ssl: false });
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { persistSession: false },
+});
 
 async function main() {
-  const client = await pool.connect();
-  try {
-    const existing = await client.query('SELECT id FROM admins WHERE username = $1', [
-      ADMIN_USERNAME,
-    ]);
-    if (existing.rows.length > 0) {
-      console.log(`Admin "${ADMIN_USERNAME}" already exists — nothing to do.`);
-      return;
-    }
+  const { data: existing, error: lookupError } = await supabase
+    .from('admins')
+    .select('id')
+    .eq('username', ADMIN_USERNAME)
+    .maybeSingle();
 
-    const passwordHash = hashPassword(ADMIN_PASSWORD);
-    const result = await client.query(
-      `INSERT INTO admins (id, username, password_hash, role, created_at)
-       VALUES (gen_random_uuid(), $1, $2, 'admin', now())
-       RETURNING id, username, role`,
-      [ADMIN_USERNAME, passwordHash]
-    );
-    console.log(`✅ Seeded default admin: ${result.rows[0].username} (role: ${result.rows[0].role})`);
-  } finally {
-    client.release();
-    await pool.end();
+  if (lookupError) {
+    console.error('❌ Lookup failed:', lookupError.message);
+    process.exit(1);
   }
+
+  if (existing) {
+    console.log(`Admin "${ADMIN_USERNAME}" already exists — nothing to do.`);
+    return;
+  }
+
+  const passwordHash = hashPassword(ADMIN_PASSWORD);
+  const { data, error } = await supabase
+    .from('admins')
+    .insert({
+      username: ADMIN_USERNAME,
+      password_hash: passwordHash,
+      role: 'admin',
+    })
+    .select('id, username, role')
+    .single();
+
+  if (error) {
+    console.error('❌ Insert failed:', error.message);
+    process.exit(1);
+  }
+
+  console.log(`✅ Seeded default admin: ${data.username} (role: ${data.role})`);
 }
 
 main().catch((err) => {
