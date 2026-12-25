@@ -545,9 +545,8 @@ a {
 
 /* Payment image button */
 .pay-image-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  margin: 0 auto;
   border: none;
   background: transparent;
   padding: 0;
@@ -566,6 +565,7 @@ a {
   width: 100%;
   max-width: 220px;
   height: auto;
+  margin: 0 auto;
 }
 
 .processing-text {
