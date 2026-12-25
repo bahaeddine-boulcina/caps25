@@ -19,9 +19,6 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { event, data } = body || {};
 
-    // DEBUG: log full Chargily webhook payload
-    console.log('[Chargily webhook] Full payload:', JSON.stringify(body, null, 2));
-
     const checkoutId = data?.checkout_id || data?.id;
     const paymentId = data?.payment_id || data?.id;
     const paymentStatus = data?.status || data?.payment_status;

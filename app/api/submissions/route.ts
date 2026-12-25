@@ -96,10 +96,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Supabase service client not configured' }, { status: 500 });
     }
 
-    const { firstName, lastName, dateOfBirth } = (await req.json()) as {
+    const { firstName, lastName, dateOfBirth, email, phone } = (await req.json()) as {
       firstName?: string;
       lastName?: string;
       dateOfBirth?: string;
+      email?: string;
+      phone?: string;
     };
 
     if (!firstName || !lastName || !dateOfBirth) {
@@ -161,6 +163,8 @@ export async function POST(req: Request) {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         date_of_birth: dateOfBirth,
+        email: email || null,
+        phone: phone || null,
         tshirt_number: tshirtNumber,
         payment_status: 'pending',
       })
