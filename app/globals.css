@@ -575,6 +575,86 @@ a {
   font-size: 0.95rem;
 }
 
+/* Receipt / details card on success/failure pages */
+.receipt {
+  margin-top: var(--spacing-2);
+  padding: var(--spacing-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.receipt h3 {
+  margin-top: 0;
+  margin-bottom: var(--spacing);
+  color: var(--color-brand);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--spacing);
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.receipt-row:last-child {
+  border-bottom: none;
+}
+
+.receipt-label {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.receipt-value {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.receipt-status {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+}
+
+.receipt-status.status-pending {
+  color: var(--color-warning);
+}
+
+.receipt-status.status-accepted {
+  color: var(--color-success);
+}
+
+.receipt-status.status-denied {
+  color: var(--color-error);
+}
+
+.failure-reason {
+  margin-top: var(--spacing-2);
+  padding: var(--spacing);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius);
+}
+
+.failure-reason h3 {
+  margin-top: 0;
+  margin-bottom: var(--spacing);
+  color: var(--color-error);
+}
+
+/* Status page buttons group */
+.status-page .btn.btn-outline {
+  margin-left: var(--spacing);
+}
+
+[dir="rtl"] .status-page .btn.btn-outline {
+  margin-left: 0;
+  margin-right: var(--spacing);
+}
+
 /* --- Success message --- */
 .success-message {
   display: none;

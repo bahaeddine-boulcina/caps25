@@ -22,6 +22,8 @@ export async function POST(req: Request) {
     const checkoutId = data?.checkout_id || data?.id;
     const paymentId = data?.payment_id || data?.id;
     const paymentStatus = data?.status || data?.payment_status;
+    const paymentMethod = data?.payment_method || data?.method;
+    const failureReason = data?.failure_reason || data?.failure_reason_text || data?.error_message;
 
     if (!checkoutId) {
       return NextResponse.json({ error: 'Missing checkout_id' }, { status: 400 });
@@ -60,13 +62,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ received: true, status: newStatus });
     }
 
+    const updatePayload: any = {
+      payment_status: newStatus,
+      chargily_payment_id: paymentId,
+      chargily_paid_at: new Date().toISOString(),
+    };
+
+    if (paymentMethod) {
+      updatePayload.payment_method = paymentMethod;
+    }
+
+    if (failureReason) {
+      updatePayload.failure_reason = failureReason;
+    }
+
     const { error: updateError } = await supabaseAdmin
       .from('submissions')
-      .update({
-        payment_status: newStatus,
-        chargily_payment_id: paymentId,
-        chargily_paid_at: new Date().toISOString(),
-      })
+      .update(updatePayload)
       .eq('chargily_checkout_id', checkoutId);
 
     if (updateError) {

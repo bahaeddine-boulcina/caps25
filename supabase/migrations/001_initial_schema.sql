@@ -33,11 +33,12 @@ create table if not exists submissions (
   last_name text not null,
   date_of_birth date not null,
   submitted_at timestamptz default now(),
-  payment_proof text,            -- reserved (base64 data URL); Chargily handles payment
   payment_status text not null check (payment_status in ('pending', 'accepted', 'denied')) default 'pending',
   chargily_checkout_id text,     -- Chargily checkout id returned at payment creation
-  chargily_payment_id text,      -- set by webhook when payment completes/fails
+  chargily_payment_id text,      -- Chargily transaction/payment ID (set by webhook)
   chargily_amount integer,       -- amount in DZD
+  payment_method text,           -- e.g., 'edahabia', 'CIB' (set by webhook)
+  failure_reason text,           -- reason for payment failure (set by webhook)
   chargily_paid_at timestamptz,  -- set by webhook
   created_at timestamptz default now()
 );

@@ -24,6 +24,24 @@ export const translations: Record<Lang, Record<string, string>> = {
     payWithChargily: "Pay with Edahabia",
     payBtn: "Subscribe",
 
+    // Receipt / status page fields
+    receiptTitle: "Registration Details",
+    transactionId: "Transaction ID",
+    transactionIdNA: "N/A",
+    paymentMethod: "Payment Method",
+    paymentMethodEdahabia: "Edahabia / CIB",
+    failureReasonTitle: "Payment Failure Reason",
+    tryAgain: "Try Again",
+
+    // Status page fields
+    paymentSuccessTitle: "Payment Successful",
+    paymentSuccessMessage:
+      "Your registration has been recorded and your payment verified. An admin will review your submission shortly.",
+    paymentFailureTitle: "Payment Failed",
+    paymentFailureMessage:
+      "Your payment could not be processed. You can try again or contact support if the issue persists.",
+    backHome: "Back to Home",
+
     successTitle: "Thank you for subscribing!",
     successMessage: "Your registration for the Trek Marathon has been received. Your payment is being verified.",
 
@@ -60,7 +78,7 @@ export const translations: Record<Lang, Record<string, string>> = {
 
     // Dashboard
     dashboardTitle: "TREK - Admin Dashboard",
-    registeredCandidates: "View all registered subscribers and their payment proofs.",
+    registeredCandidates: "View all registered subscribers and their payment status.",
     totalCandidates: "Total Candidates",
     pendingCandidates: "Pending",
     acceptedCandidates: "Accepted",
@@ -102,15 +120,6 @@ export const translations: Record<Lang, Record<string, string>> = {
     prev: "Prev",
     next: "Next",
     logoutBtn: "Logout",
-
-    // Status pages
-    paymentSuccessTitle: "Payment Successful",
-    paymentSuccessMessage:
-      "Your registration has been recorded and your payment verified. An admin will review your submission shortly.",
-    paymentFailureTitle: "Payment Failed",
-    paymentFailureMessage:
-      "Your payment could not be processed. You can try again or contact support if the issue persists.",
-    backHome: "Back to Home",
   },
   fr: {
     siteTitle: "TREK",
@@ -129,6 +138,14 @@ export const translations: Record<Lang, Record<string, string>> = {
     paymentAmount: "Montant du paiement (DZD)",
     payWithChargily: "Payer avec Edahabia",
     payBtn: "S'inscrire",
+
+    receiptTitle: "Détails de l'inscription",
+    transactionId: "ID de transaction",
+    transactionIdNA: "N/A",
+    paymentMethod: "Mode de paiement",
+    paymentMethodEdahabia: "Edahabia / CIB",
+    failureReasonTitle: "Raison de l'échec du paiement",
+    tryAgain: "Réessayer",
 
     successTitle: "Merci pour votre inscription !",
     successMessage: "Votre inscription au Marathon Trek a été enregistrée. Votre paiement est en cours de vérification.",
@@ -164,7 +181,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     redirecting: "Redirection vers le tableau de bord...",
 
     dashboardTitle: "TREK - Tableau de bord",
-    registeredCandidates: "Voir tous les abonnés inscrits et leurs preuves de paiement.",
+    registeredCandidates: "Voir tous les abonnés inscrits et leur statut de paiement.",
     totalCandidates: "Total des candidats",
     pendingCandidates: "En attente",
     acceptedCandidates: "Acceptés",
@@ -206,14 +223,6 @@ export const translations: Record<Lang, Record<string, string>> = {
     prev: "Préc.",
     next: "Suiv.",
     logoutBtn: "Déconnexion",
-
-    paymentSuccessTitle: "Paiement réussi",
-    paymentSuccessMessage:
-      "Votre inscription a été enregistrée et votre paiement vérifié. Un administrateur examinera votre souscription sous peu.",
-    paymentFailureTitle: "Échec du paiement",
-    paymentFailureMessage:
-      "Votre paiement n'a pas pu être traité. Vous pouvez réessayer ou contacter le support si le problème persiste.",
-    backHome: "Retour à l'accueil",
   },
   ar: {
     siteTitle: "TREK",
@@ -232,6 +241,14 @@ export const translations: Record<Lang, Record<string, string>> = {
     paymentAmount: "مبلغ الدفع (دج)",
     payWithChargily: "الدفع عبر إدهابيا",
     payBtn: "اشتراك",
+
+    receiptTitle: "تفاصيل التسجيل",
+    transactionId: "معرف المعاملة",
+    transactionIdNA: "غير متاح",
+    paymentMethod: "طريقة الدفع",
+    paymentMethodEdahabia: "إدهابيا / CIB",
+    failureReasonTitle: "سبب فشل الدفع",
+    tryAgain: "محاولة مرة أخرى",
 
     successTitle: "شكرًا على اشتراكك!",
     successMessage: "تم استلام تسجيلك في ماراثون التريك. يتم التحقق من دفعتك.",
@@ -267,7 +284,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     redirecting: "جاري التوجيه إلى لوحة التحكم...",
 
     dashboardTitle: "تريك - لوحة التحكم",
-    registeredCandidates: "عرض جميع المشتركين المسجلين وإثباتات الدفع الخاصة بهم.",
+    registeredCandidates: "عرض جميع المشتركين المسجلين وحالة الدفع الخاصة بهم.",
     totalCandidates: "إجمالي المرشحين",
     pendingCandidates: "قيد الانتظار",
     acceptedCandidates: "مقبول",
@@ -309,14 +326,6 @@ export const translations: Record<Lang, Record<string, string>> = {
     prev: "السابق",
     next: "التالي",
     logoutBtn: "تسجيل الخروج",
-
-    paymentSuccessTitle: "تم الدفع بنجاح",
-    paymentSuccessMessage:
-      "تم تسجيل تسجيلك وتم التحقق من دفعتك. سيقوم أحد المسؤولين بمراجعة طلبك قريبًا.",
-    paymentFailureTitle: "فشل الدفع",
-    paymentFailureMessage:
-      "لا يمكن معالجة دفعتك. يمكنك المحاولة مرة أخرى أو الاتصال بالدعم إذا استمرت المشكلة.",
-    backHome: "العودة للرئيسية",
   },
 };
 

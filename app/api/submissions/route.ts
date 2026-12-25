@@ -7,6 +7,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { requireAdmin } from '@/lib/auth';
+import crypto from 'crypto';
 
 function toCamel(row: any) {
   return {
@@ -15,8 +16,11 @@ function toCamel(row: any) {
     lastName: row.last_name,
     dateOfBirth: row.date_of_birth,
     submittedAt: row.submitted_at,
-    paymentProof: row.payment_proof,
     paymentStatus: row.payment_status,
+    chargilyPaymentId: row.chargily_payment_id,
+    chargilyAmount: row.chargily_amount,
+    paymentMethod: row.payment_method,
+    failureReason: row.failure_reason,
   };
 }
 
@@ -47,7 +51,6 @@ export async function GET(req: Request) {
 
     if (search) {
       const term = `%${search.toLowerCase()}%`;
-      // Supabase full-text-ish: use ilike on name / dob
       query = query.or(
         `first_name.ilike.${term},last_name.ilike.${term},date_of_birth.ilike.${term}`,
       );

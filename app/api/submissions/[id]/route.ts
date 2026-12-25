@@ -15,8 +15,11 @@ function toCamel(row: any) {
     lastName: row.last_name,
     dateOfBirth: row.date_of_birth,
     submittedAt: row.submitted_at,
-    paymentProof: row.payment_proof,
     paymentStatus: row.payment_status,
+    chargilyPaymentId: row.chargily_payment_id,
+    chargilyAmount: row.chargily_amount,
+    paymentMethod: row.payment_method,
+    failureReason: row.failure_reason,
   };
 }
 

@@ -22,10 +22,7 @@ const CHARGILY_API_KEY = process.env.CHARGILY_API_KEY || '';
 // Live: https://pay.chargily.net/api/v2 (set via CHARGILY_API_BASE env var)
 const CHARGILY_API_BASE = process.env.CHARGILY_API_BASE || 'https://pay.chargily.net/test/api/v2';
 const CHARGILY_PRICE_ID = process.env.CHARGILY_PRICE_ID || '';
-const CHARGILY_SUCCESS_URL =
-  process.env.CHARGILY_SUCCESS_URL || `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/success`;
-const CHARGILY_FAILURE_URL =
-  process.env.CHARGILY_FAILURE_URL || `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/failure`;
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
 // ---------------------------------------------------------------------------
 // Rate limiting (in-memory, same approach as the original Express server)
@@ -70,11 +67,13 @@ function parseDob(value: string | undefined): Date | null {
 // ---------------------------------------------------------------------------
 // Chargily helper: create checkout session
 // ---------------------------------------------------------------------------
-async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount }: {
+async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount, successUrl, failureUrl }: {
   firstName: string;
   lastName: string;
   dateOfBirth: string;
   amount: number;
+  successUrl: string;
+  failureUrl: string;
 }) {
   if (!CHARGILY_API_KEY) throw new Error('Chargily API key not configured');
   if (!CHARGILY_PRICE_ID) throw new Error('Chargily price ID not configured');
@@ -92,8 +91,8 @@ async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount
           quantity: 1,
         },
       ],
-      success_url: CHARGILY_SUCCESS_URL,
-      failure_url: CHARGILY_FAILURE_URL,
+      success_url: successUrl,
+      failure_url: failureUrl,
       payment_method: 'edahabia',
       locale: 'en',
       metadata: {
@@ -232,13 +231,40 @@ export async function POST(req: Request) {
       });
     }
 
+    // Generate submission ID first so we can pass it in success/failure URLs
+    const id = crypto.randomUUID();
+    const now = new Date();
+
+    // Build success/failure URLs with submission_id so the return pages can show details
+    const successUrl = `${APP_URL}/success?submission_id=${id}`;
+    const failureUrl = `${APP_URL}/failure?submission_id=${id}`;
+
+    // Create submission as pending
+    const { error: insertError } = await supabaseAdmin.from('submissions').insert({
+      id,
+      first_name: trimmedFirst,
+      last_name: trimmedLast,
+      date_of_birth: dateOfBirth,
+      submitted_at: now.toISOString(),
+      payment_status: 'pending',
+      chargily_amount: amountNum,
+    });
+
+    if (insertError) {
+      console.error('Insert submission error:', insertError);
+      return NextResponse.json(
+        { error: 'Failed to create payment session', details: insertError.message },
+        { status: 500 },
+      );
+    }
+
     // Diagnostics: confirm key is present (masked) and which base URL is used
     const keyPrefix = CHARGILY_API_KEY.substring(0, 8);
     console.log(
       `[Chargily] API key present: ${CHARGILY_API_KEY.length > 0}, prefix: ${keyPrefix}..., base: ${CHARGILY_API_BASE}`,
     );
 
-    // Create Chargily checkout session
+    // Create Chargily checkout session with submission-aware URLs
     let chargilyData: any;
     try {
       chargilyData = await createChargilyCheckout({
@@ -246,9 +272,12 @@ export async function POST(req: Request) {
         lastName: trimmedLast,
         dateOfBirth,
         amount: amountNum,
+        successUrl,
+        failureUrl,
       });
     } catch (err) {
       console.error('Chargily checkout error:', err);
+      // Submission already created as pending — leave it for webhook or admin to resolve
       return NextResponse.json(
         {
           error: 'Failed to create payment session',
@@ -258,24 +287,16 @@ export async function POST(req: Request) {
       );
     }
 
-    const id = crypto.randomUUID();
-    const now = new Date();
+    // Update submission with Chargily checkout ID
+    const { error: updateError } = await supabaseAdmin
+      .from('submissions')
+      .update({ chargily_checkout_id: chargilyData.id })
+      .eq('id', id);
 
-    const { error: insertError } = await supabaseAdmin.from('submissions').insert({
-      id,
-      first_name: trimmedFirst,
-      last_name: trimmedLast,
-      date_of_birth: dateOfBirth,
-      submitted_at: now.toISOString(),
-      payment_status: 'pending',
-      chargily_checkout_id: chargilyData.id,
-      chargily_amount: amountNum,
-    });
-
-    if (insertError) {
-      console.error('Insert submission error:', insertError);
+    if (updateError) {
+      console.error('Update submission checkout ID error:', updateError);
       return NextResponse.json(
-        { error: 'Failed to create payment session', details: insertError.message },
+        { error: 'Failed to create payment session', details: updateError.message },
         { status: 500 },
       );
     }

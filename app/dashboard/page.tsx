@@ -21,8 +21,11 @@ interface Submission {
   lastName: string;
   dateOfBirth: string;
   submittedAt: string;
-  paymentProof: string | null;
   paymentStatus: 'pending' | 'accepted' | 'denied';
+  chargilyPaymentId: string | null;
+  chargilyAmount: number | null;
+  paymentMethod: string | null;
+  failureReason: string | null;
 }
 
 interface Stats { total: number; pending: number; accepted: number; denied: number; }
@@ -204,25 +207,6 @@ export default function DashboardPage() {
   }
 
   // ------------------------------------------------------------------
-  // Image modal
-  // ------------------------------------------------------------------
-  function openImageModal(src: string) {
-    const img = document.getElementById('fullscreen-image') as HTMLImageElement | null;
-    if (img) img.src = src;
-    const modal = document.getElementById('image-modal');
-    if (modal) modal.classList.add('visible');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeImageModal() {
-    const modal = document.getElementById('image-modal');
-    if (modal) modal.classList.remove('visible');
-    document.body.style.overflow = '';
-    const img = document.getElementById('fullscreen-image') as HTMLImageElement | null;
-    if (img) img.src = '';
-  }
-
-  // ------------------------------------------------------------------
   // Print
   // ------------------------------------------------------------------
   function getFilterTitle() {
@@ -243,7 +227,8 @@ export default function DashboardPage() {
         <td>${formatDate(sub.dateOfBirth)}</td>
         <td>${formatDate(sub.submittedAt)}</td>
         <td><span class="status-badge ${getStatusClass(sub.paymentStatus)}">${getStatusLabel(sub.paymentStatus)}</span></td>
-        <td>${sub.paymentProof ? `<img src="${escapeHtml(sub.paymentProof)}" alt="proof" class="print-proof-thumb">` : '—'}</td>
+        <td>${sub.chargilyPaymentId || '—'}</td>
+        <td>${sub.paymentMethod || '—'}</td>
       </tr>
     `).join('');
 
@@ -288,7 +273,8 @@ export default function DashboardPage() {
               <th>${t('dobCol')}</th>
               <th>${t('submittedCol')}</th>
               <th>${t('statusLabel')}</th>
-              <th>${t('paymentProofLabel')}</th>
+              <th>${t('transactionId')}</th>
+              <th>${t('paymentMethod')}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -428,16 +414,15 @@ export default function DashboardPage() {
                 <h4>{escapeHtml(sub.firstName)} {escapeHtml(sub.lastName)}</h4>
                 <p><strong>{t('dobCol')}:</strong> {formatDate(sub.dateOfBirth)}</p>
                 <p><strong>{t('submittedCol')}:</strong> {formatDate(sub.submittedAt)}</p>
+                {sub.chargilyPaymentId && (
+                  <p><strong>{t('transactionId')}:</strong> {sub.chargilyPaymentId}</p>
+                )}
+                {sub.paymentMethod && (
+                  <p><strong>{t('paymentMethod')}:</strong> {sub.paymentMethod}</p>
+                )}
                 <span className={`status-badge ${getStatusClass(sub.paymentStatus)}`}>
                   {getStatusLabel(sub.paymentStatus)}
                 </span>
-              </div>
-              <div className="candidate-proof">
-                {sub.paymentProof ? (
-                  <img src={sub.paymentProof} alt="payment proof" className="proof-thumb" />
-                ) : (
-                  <span className="proof-empty">—</span>
-                )}
               </div>
               <div className="candidate-actions">
                 <button
@@ -513,22 +498,24 @@ export default function DashboardPage() {
                 {getStatusLabel(selectedSubmission?.paymentStatus ?? 'pending')}
               </span>
             </div>
-            <div className="detail-row detail-row-image">
-              <span className="detail-label">{t('paymentProofLabel')}</span>
-              <div className="detail-proof">
-                {selectedSubmission?.paymentProof ? (
-                  <img
-                    id="detail-proof-img"
-                    src={selectedSubmission.paymentProof}
-                    alt="payment proof"
-                    className="expandable-image"
-                    onClick={() => openImageModal(selectedSubmission.paymentProof!)}
-                  />
-                ) : (
-                  <p id="detail-proof-empty" className="empty-text">{t('noProof')}</p>
-                )}
+            {selectedSubmission?.chargilyPaymentId && (
+              <div className="detail-row">
+                <span className="detail-label">{t('transactionId')}:</span>
+                <span className="detail-value">{selectedSubmission.chargilyPaymentId}</span>
               </div>
-            </div>
+            )}
+            {selectedSubmission?.paymentMethod && (
+              <div className="detail-row">
+                <span className="detail-label">{t('paymentMethod')}:</span>
+                <span className="detail-value">{selectedSubmission.paymentMethod}</span>
+              </div>
+            )}
+            {selectedSubmission?.failureReason && (
+              <div className="detail-row">
+                <span className="detail-label">{t('failureReasonTitle')}:</span>
+                <span className="detail-value">{selectedSubmission.failureReason}</span>
+              </div>
+            )}
           </div>
           <div className="modal-actions">
             <button className="btn btn-secondary" id="modal-close-btn" onClick={closeModal}>
@@ -556,24 +543,6 @@ export default function DashboardPage() {
               {t('markPendingBtn')}
             </button>
           </div>
-        </div>
-      </div>
-
-      {/* Full-screen Image Modal */}
-      <div
-        className="modal image-modal"
-        id="image-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="image-modal-title"
-        onClick={closeImageModal}
-      >
-        <div className="modal-backdrop" id="image-modal-backdrop" onClick={closeImageModal} />
-        <div className="modal-content image-modal-content" onClick={(e) => e.stopPropagation()}>
-          <button className="modal-close" id="image-modal-close" aria-label={t('close')} onClick={closeImageModal}>
-            &#215;
-          </button>
-          <img id="fullscreen-image" src="" alt="Payment proof full screen" />
         </div>
       </div>
 
