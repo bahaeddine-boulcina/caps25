@@ -1,6 +1,6 @@
 /**
  * T-shirt print page — shows increment number and full name for each participant.
- * Used for printing t-shirt names/numbers.
+ * Simple ordered list for the printing service.
  */
 
 'use client';
@@ -59,19 +59,24 @@ export default function TshirtPrintPage() {
         <title>${t('tshirtPrintTitle')}</title>
         <style>
           body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; }
-          .tshirt-card { border: 2px solid #000; padding: 40px; margin: 20px 0; page-break-inside: avoid; text-align: center; }
-          .number { font-size: 120px; font-weight: 900; color: #2e7d5b; line-height: 1; }
-          .name { font-size: 48px; font-weight: 700; margin-top: 20px; }
-          @media print { body { padding: 0; } .tshirt-card { border: 2px solid #000; } }
+          h1 { text-align: center; font-size: 24px; margin-bottom: 30px; color: #2e7d5b; }
+          .list { list-style: none; padding: 0; max-width: 400px; margin: 0 auto; }
+          .list-item { border: 1px solid #000; padding: 15px 20px; margin: 8px 0; font-size: 18px; display: flex; justify-content: space-between; align-items: center; page-break-inside: avoid; }
+          .number { font-size: 24px; font-weight: 900; color: #2e7d5b; }
+          .name { font-weight: 600; }
+          @media print { body { padding: 0; } }
         </style>
       </head>
       <body>
-        ${submissions.map((sub) => `
-          <div class="tshirt-card">
-            <div class="number">#${sub.tshirtNumber}</div>
-            <div class="name">${sub.firstName} ${sub.lastName}</div>
-          </div>
-        `).join('')}
+        <h1>${t('tshirtPrintTitle')}</h1>
+        <ul class="list">
+          ${submissions.map((sub) => `
+            <li class="list-item">
+              <span class="name">${sub.firstName} ${sub.lastName}</span>
+              <span class="number">#${sub.tshirtNumber}</span>
+            </li>
+          `).join('')}
+        </ul>
         <script>window.print();</script>
       </body>
       </html>
@@ -112,12 +117,13 @@ export default function TshirtPrintPage() {
         {submissions.length > 0 && (
           <div className="receipt" style={{ marginTop: '2rem' }}>
             <h3>{t('participantList')}</h3>
-            {submissions.map((sub) => (
-              <div key={sub.id} className="receipt-row">
-                <span className="receipt-value">#{sub.tshirtNumber}</span>
-                <span className="receipt-value">{sub.firstName} {sub.lastName}</span>
-              </div>
-            ))}
+            <ol style={{ paddingLeft: '1.5rem' }}>
+              {submissions.map((sub) => (
+                <li key={sub.id} style={{ marginBottom: '0.5rem' }}>
+                  #{sub.tshirtNumber} — {sub.firstName} {sub.lastName}
+                </li>
+              ))}
+            </ol>
           </div>
         )}
       </section>
