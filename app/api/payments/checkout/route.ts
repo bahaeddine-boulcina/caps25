@@ -247,6 +247,7 @@ export async function POST(req: Request) {
     const { data: maxTshirt } = await supabaseAdmin
       .from('submissions')
       .select('tshirt_number')
+      .not('tshirt_number', 'is', null)
       .order('tshirt_number', { ascending: false })
       .limit(1)
       .maybeSingle();

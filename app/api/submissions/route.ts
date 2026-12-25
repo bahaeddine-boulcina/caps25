@@ -147,10 +147,11 @@ export async function POST(req: Request) {
 
     const id = crypto.randomUUID();
 
-    // Auto-increment tshirt_number
+    // Auto-increment tshirt_number starting from 1
     const { data: maxTshirt } = await supabaseAdmin
       .from('submissions')
       .select('tshirt_number')
+      .not('tshirt_number', 'is', null)
       .order('tshirt_number', { ascending: false })
       .limit(1)
       .maybeSingle();
