@@ -67,11 +67,12 @@ export async function POST(req: Request) {
       .maybeSingle();
 
     if (error || !admin) {
-      // Never reveal which part was wrong
+      // Never reveal which part was wrong — prevents username enumeration
       return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
 
     if (!verifyPassword(password, admin.password_hash)) {
+      // Never reveal which part was wrong — prevents username enumeration
       return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
 

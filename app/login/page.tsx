@@ -13,24 +13,58 @@ import Link from 'next/link';
 
 const API_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
+type Field = 'username' | 'password';
+
+interface FieldErrors {
+  username?: string;
+  password?: string;
+}
+
 export default function LoginPage() {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const [submitting, setSubmitting] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginSuccess, setLoginSuccess] = useState<boolean>(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  function clearFieldError(field: Field) {
+    setFieldErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setLoginError(null);
+    setFieldErrors({});
 
     const form = e.currentTarget as HTMLFormElement;
-    const username = (form.elements.namedItem('username') as HTMLInputElement).value.trim();
-    const password = (form.elements.namedItem('password') as HTMLInputElement).value;
+    const usernameInput = form.elements.namedItem('username') as HTMLInputElement | null;
+    const passwordInput = form.elements.namedItem('password') as HTMLInputElement | null;
+    const username = (usernameInput?.value ?? '').trim();
+    const password = passwordInput?.value ?? '';
 
-    if (!username || !password) {
-      setLoginError(t('errorRequired'));
+    let invalid = false;
+    let firstInvalid: HTMLInputElement | null = null;
+
+    if (!username) {
+      setFieldErrors((prev) => ({ ...prev, username: t('errUsernameRequired') }));
+      invalid = true;
+      firstInvalid = firstInvalid ?? usernameInput ?? null;
+    }
+    if (!password) {
+      setFieldErrors((prev) => ({ ...prev, password: t('errPasswordRequired') }));
+      invalid = true;
+      firstInvalid = firstInvalid ?? passwordInput ?? null;
+    }
+
+    if (invalid) {
       setSubmitting(false);
+      firstInvalid?.focus();
       return;
     }
 
@@ -41,7 +75,12 @@ export default function LoginPage() {
         body: JSON.stringify({ username, password }),
       });
 
-      const data = await response.json();
+      let data: { error?: string } = {};
+      try {
+        data = await response.json();
+      } catch {
+        // Non-JSON response (e.g. a 500 error page) — treat as a generic failure.
+      }
 
       if (!response.ok) {
         setLoginError(data.error || t('invalidCredentials'));
@@ -57,8 +96,8 @@ export default function LoginPage() {
       setTimeout(() => {
         window.location.href = '/dashboard';
       }, 800);
-    } catch (error) {
-      setLoginError((error as Error).message);
+    } catch {
+      setLoginError(t('errorMessage'));
       setSubmitting(false);
     }
   }
@@ -78,13 +117,21 @@ export default function LoginPage() {
               type="text"
               id="admin-username"
               name="username"
-              className="form-input"
+              className={`form-input${fieldErrors.username ? ' error' : ''}`}
               autoComplete="username"
               maxLength={50}
               placeholder={t('username')}
               required
+              aria-invalid={!!fieldErrors.username}
+              aria-describedby="admin-username-feedback"
+              onChange={() => clearFieldError('username')}
             />
-            <span className="form-feedback" id="admin-username-error"></span>
+            <span
+              id="admin-username-feedback"
+              className={`form-feedback${fieldErrors.username ? ' visible' : ''}`}
+            >
+              {fieldErrors.username}
+            </span>
           </div>
 
           <div className="form-group form-group-full">
@@ -93,31 +140,39 @@ export default function LoginPage() {
               type="password"
               id="admin-password"
               name="password"
-              className="form-input"
+              className={`form-input${fieldErrors.password ? ' error' : ''}`}
               autoComplete="current-password"
               maxLength={100}
               placeholder={t('password')}
               required
+              aria-invalid={!!fieldErrors.password}
+              aria-describedby="admin-password-feedback"
+              onChange={() => clearFieldError('password')}
             />
-            <span className="form-feedback" id="admin-password-error"></span>
+            <span
+              id="admin-password-feedback"
+              className={`form-feedback${fieldErrors.password ? ' visible' : ''}`}
+            >
+              {fieldErrors.password}
+            </span>
           </div>
 
           <div className="form-group form-group-full">
             <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={submitting}>
-              {submitting ? 'Logging in…' : t('loginBtn')}
+              {submitting ? t('loggingIn') : t('loginBtn')}
             </button>
           </div>
         </div>
 
         {loginSuccess && (
-          <div id="login-success-message" className="success-message" role="alert" aria-live="polite">
+          <div id="login-success-message" className="success-message visible" role="alert" aria-live="polite">
             <div className="success-check">&#10003;</div>
             <h3>{t('successTitleLogin')}</h3>
             <p id="login-success-message-text">{t('redirecting')}</p>
           </div>
         )}
         {loginError && (
-          <div id="login-error-message" className="error-message" role="alert" aria-live="polite">
+          <div id="login-error-message" className="error-message visible" role="alert" aria-live="polite">
             <div className="error-icon">&#9888;</div>
             <h3>{t('errorTitle')}</h3>
             <p id="login-error-message-text">{loginError}</p>

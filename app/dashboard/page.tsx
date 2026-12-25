@@ -133,11 +133,18 @@ export default function DashboardPage() {
     }
   }
 
+  // Keep a ref to the latest loadSubmissions so the poll interval always
+  // fetches the current page / filter / search instead of a stale closure.
+  // Without this, polling keeps re-fetching page 1 and resets the current
+  // page, which makes clicking "Next" appear to do nothing.
+  const loadSubmissionsRef = useRef(loadSubmissions);
+  loadSubmissionsRef.current = loadSubmissions;
+
   function startPolling() {
     stopPolling();
     pollIntervalRef.current = window.setInterval(async () => {
       await loadStats();
-      await loadSubmissions();
+      await loadSubmissionsRef.current();
     }, 5000);
   }
 
@@ -191,25 +198,38 @@ export default function DashboardPage() {
     }
   }
 
-  async function doPrint() {
-    // Fetch ALL submissions for print (no pagination)
-    let allPrintSubmissions: Submission[] = [];
+  // Fetch every matching submission across all pages so the printout is
+  // never limited to the first page.
+  async function fetchAllPrintSubmissions(baseParams: URLSearchParams): Promise<Submission[]> {
+    const all: Submission[] = [];
+    let page = 1;
+    let totalPages = 1;
     try {
-      const params = new URLSearchParams();
-      if (currentFilter !== 'all') params.append('status', currentFilter);
-      if (currentSearch) params.append('search', currentSearch);
-      params.append('page', '1');
-      params.append('limit', '1000'); // Large limit to get all
+      do {
+        baseParams.set('page', String(page));
+        baseParams.set('limit', '100');
 
-      const response = await fetch(`${API_URL}/api/submissions?${params.toString()}`);
-      if (!response.ok) throw new Error('Failed to fetch submissions for print');
-      const data: PageData = await response.json();
-      allPrintSubmissions = data.submissions || [];
+        const response = await fetch(`${API_URL}/api/submissions?${baseParams.toString()}`);
+        if (!response.ok) throw new Error('Failed to fetch submissions for print');
+        const data: PageData = await response.json();
+        const subs = data.submissions || [];
+        all.push(...subs);
+        totalPages = data.pagination?.totalPages || 1;
+        page += 1;
+      } while (page <= totalPages);
     } catch (e) {
       console.warn('Failed to fetch all submissions for print', e);
-      allPrintSubmissions = filteredSubmissions();
+      return filteredSubmissions();
     }
+    return all;
+  }
 
+  async function doPrint() {
+    const baseParams = new URLSearchParams();
+    if (currentFilter !== 'all') baseParams.append('status', currentFilter);
+    if (currentSearch) baseParams.append('search', currentSearch);
+
+    const allPrintSubmissions = await fetchAllPrintSubmissions(baseParams);
     const filtered = allPrintSubmissions;
     const rows = filtered.map((sub, index) => `
       <tr>
