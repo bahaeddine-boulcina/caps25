@@ -139,6 +139,15 @@ export const translations: Record<Lang, Record<string, string>> = {
     payWithChargily: "Payer avec Edahabia",
     payBtn: "S'inscrire",
 
+    // Status pages
+    paymentSuccessTitle: "Paiement réussi",
+    paymentSuccessMessage:
+      "Votre inscription a été enregistrée et votre paiement vérifié. Un administrateur examinera votre souscription sous peu.",
+    paymentFailureTitle: "Échec du paiement",
+    paymentFailureMessage:
+      "Votre paiement n'a pas pu être traité. Vous pouvez réessayer ou contacter le support si le problème persiste.",
+    backHome: "Retour à l'accueil",
+
     receiptTitle: "Détails de l'inscription",
     transactionId: "ID de transaction",
     transactionIdNA: "N/A",
@@ -241,6 +250,15 @@ export const translations: Record<Lang, Record<string, string>> = {
     paymentAmount: "مبلغ الدفع (دج)",
     payWithChargily: "الدفع عبر إدهابيا",
     payBtn: "اشتراك",
+
+    // Status pages
+    paymentSuccessTitle: "تم الدفع بنجاح",
+    paymentSuccessMessage:
+      "تم تسجيل تسجيلك وتم التحقق من دفعتك. سيقوم أحد المسؤولين بمراجعة طلبك قريبًا.",
+    paymentFailureTitle: "فشل الدفع",
+    paymentFailureMessage:
+      "لا يمكن معالجة دفعتك. يمكنك المحاولة مرة أخرى أو الاتصال بالدعم إذا استمرت المشكلة.",
+    backHome: "العودة للرئيسية",
 
     receiptTitle: "تفاصيل التسجيل",
     transactionId: "معرف المعاملة",
