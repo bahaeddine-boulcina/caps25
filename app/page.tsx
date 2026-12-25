@@ -170,20 +170,6 @@ export default function RegistrationPage() {
     return true;
   }, [getSelectedDob, t]);
 
-  const validatePaymentAmount = useCallback(() => {
-    const input = document.getElementById('payment-amount') as HTMLInputElement | null;
-    const val = parseInt(input?.value ?? '', 10);
-    const err = document.getElementById('payment-amount-error');
-    if (!input?.value || isNaN(val) || val < 100) {
-      if (err) { err.textContent = t('errPaymentRequired'); err.classList.add('visible'); }
-      if (input) { input.classList.add('error'); input.classList.remove('success'); }
-      return false;
-    }
-    if (err) { err.textContent = ''; err.classList.remove('visible'); }
-    if (input) { input.classList.add('success'); input.classList.remove('error'); }
-    return true;
-  }, [t]);
-
   // ------------------------------------------------------------------
   // Date picker initialization
   // ------------------------------------------------------------------
@@ -261,9 +247,8 @@ export default function RegistrationPage() {
     const v1 = validateFirstName();
     const v2 = validateLastName();
     const v3 = validateDob();
-    const v4 = validatePaymentAmount();
 
-    if (!(v1 && v2 && v3 && v4)) return;
+    if (!(v1 && v2 && v3)) return;
 
     // hCaptcha: trigger the challenge and wait for the callback-delivered token
     let captchaToken: string | null = null;
@@ -309,7 +294,7 @@ export default function RegistrationPage() {
     }
 
     const dob = getSelectedDob();
-    const amount = parseInt((document.getElementById('payment-amount') as HTMLInputElement).value, 10);
+    const amount = 2000; // Static price: 2000 DZD
 
     const chargilyError = document.getElementById('chargily-error')!;
     chargilyError.textContent = '';
@@ -334,7 +319,7 @@ export default function RegistrationPage() {
         if (response.status === 409) {
           throw new Error(data.error || t('errorDuplicate'));
         }
-        throw new Error(data.error || t('errorMessage'));
+        throw new Error(`${data.error || t('errorMessage')}${data.details ? ' — ' + data.details : ''}`);
       }
 
       if (data.checkoutUrl) {
@@ -410,22 +395,6 @@ export default function RegistrationPage() {
               </select>
             </div>
             <span className="form-feedback" id="date-of-birth-error"></span>
-          </div>
-
-          <div className="form-group form-group-full">
-            <label htmlFor="payment-amount" className="form-label">{t('paymentAmount')}</label>
-            <input
-              type="number"
-              id="payment-amount"
-              name="paymentAmount"
-              className="form-input"
-              min={100}
-              step={100}
-              placeholder={t('paymentAmount')}
-              onBlur={validatePaymentAmount}
-              onInput={() => clearFeedback('payment-amount')}
-            />
-            <span className="form-feedback" id="payment-amount-error"></span>
           </div>
 
           {/* Chargily payment button */}

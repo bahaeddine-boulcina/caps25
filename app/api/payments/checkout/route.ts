@@ -137,6 +137,19 @@ export async function POST(req: Request) {
       );
     }
 
+    if (!CHARGILY_API_KEY) {
+      return NextResponse.json(
+        { error: 'Chargily API key not configured on server' },
+        { status: 500 },
+      );
+    }
+    if (!CHARGILY_PRICE_ID) {
+      return NextResponse.json(
+        { error: 'Chargily price ID not configured on server' },
+        { status: 500 },
+      );
+    }
+
     const body = (await req.json()) as {
       firstName?: string;
       lastName?: string;
@@ -177,10 +190,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const amountNum = typeof amount === 'number' ? amount : parseInt(String(amount ?? '0'), 10);
-    if (!amountNum || amountNum < 100) {
-      return NextResponse.json({ error: 'Please enter a valid amount' }, { status: 400 });
-    }
+    // Static price: 2000 DZD
+    const amountNum = 2000;
 
     // Check for duplicate (same name + DOB, regardless of payment status)
     const existing = await supabaseAdmin
