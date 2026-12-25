@@ -545,10 +545,11 @@ a {
 
 /* Payment image button */
 .pay-image-btn {
-  display: inline-flex;
+  display: block;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--color-brand);
+  border-radius: var(--radius);
   /* subtle outer line so the button reads as clickable */
   outline: 1px solid rgba(46, 125, 91, 0.3);
   outline-offset: 3px;
