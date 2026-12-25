@@ -646,6 +646,10 @@ a {
 }
 
 /* Status page buttons group */
+.status-page .btn {
+  margin-top: var(--spacing-2);
+}
+
 .status-page .btn.btn-outline {
   margin-left: var(--spacing);
 }
