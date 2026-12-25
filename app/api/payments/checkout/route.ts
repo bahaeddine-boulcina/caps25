@@ -166,10 +166,8 @@ export async function POST(req: Request) {
       dateOfBirth?: string;
       amount?: number;
       lang?: string;
-      email?: string;
-      phone?: string;
     };
-    const { firstName, lastName, dateOfBirth, amount, lang, email, phone } = body;
+    const { firstName, lastName, dateOfBirth, amount, lang } = body;
 
     if (!firstName || !lastName || !dateOfBirth) {
       return NextResponse.json(
@@ -266,8 +264,6 @@ export async function POST(req: Request) {
       submitted_at: now.toISOString(),
       payment_status: 'pending',
       chargily_amount: amountNum,
-      email: email || null,
-      phone: phone || null,
       tshirt_number: tshirtNumber,
     });
 
@@ -335,8 +331,6 @@ export async function POST(req: Request) {
           submittedAt: now.toISOString(),
           paymentStatus: 'pending',
           chargilyCheckoutId: chargilyData.id,
-          email,
-          phone,
           tshirtNumber,
         },
       },
