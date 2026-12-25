@@ -15,6 +15,7 @@ import { hashPassword, verifyPassword } from '@/lib/auth';
 // ---------------------------------------------------------------------------
 // Chargily configuration
 // ---------------------------------------------------------------------------
+// Chargily Pay API key — use your public/publishable key for checkout creation
 const CHARGILY_API_KEY = process.env.CHARGILY_API_KEY || '';
 // Correct Chargily Pay API base URL per https://dev.chargily.com/pay-v2/ docs.
 // Test: https://pay.chargily.net/test/api/v2
@@ -111,7 +112,7 @@ async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount
     const isHtml = responseText.trim().startsWith('<!DOCTYPE') || responseText.trim().startsWith('<html');
     if (isHtml) {
       throw new Error(
-        `Chargily API returned HTML instead of JSON (HTTP ${response.status}). Check CHARGILY_API_BASE — it may be pointing to the wrong URL.`,
+        `Chargily API returned HTML instead of JSON (HTTP ${response.status}). Called ${CHARGILY_API_BASE}/checkouts — check CHARGILY_API_BASE env var (current: ${CHARGILY_API_BASE}).`,
       );
     }
     throw new Error(
