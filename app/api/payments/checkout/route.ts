@@ -16,7 +16,10 @@ import { hashPassword, verifyPassword } from '@/lib/auth';
 // Chargily configuration
 // ---------------------------------------------------------------------------
 const CHARGILY_API_KEY = process.env.CHARGILY_API_KEY || '';
-const CHARGILY_API_BASE = process.env.CHARGILY_API_BASE || 'https://api.chargily.com';
+// Correct Chargily Pay API base URL per https://dev.chargily.com/pay-v2/ docs.
+// Test: https://pay.chargily.net/test/api/v2
+// Live: https://pay.chargily.net/api/v2 (set via CHARGILY_API_BASE env var)
+const CHARGILY_API_BASE = process.env.CHARGILY_API_BASE || 'https://pay.chargily.net/test/api/v2';
 const CHARGILY_PRICE_ID = process.env.CHARGILY_PRICE_ID || '';
 const CHARGILY_SUCCESS_URL =
   process.env.CHARGILY_SUCCESS_URL || `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/success`;
@@ -75,7 +78,7 @@ async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount
   if (!CHARGILY_API_KEY) throw new Error('Chargily API key not configured');
   if (!CHARGILY_PRICE_ID) throw new Error('Chargily price ID not configured');
 
-  const response = await fetch(`${CHARGILY_API_BASE}/v1/checkout`, {
+  const response = await fetch(`${CHARGILY_API_BASE}/checkouts`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${CHARGILY_API_KEY}`,
