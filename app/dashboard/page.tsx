@@ -449,28 +449,28 @@ export default function DashboardPage() {
                 {getStatusLabel(selectedSubmission?.paymentStatus ?? 'pending')}
               </span>
             </div>
-            {selectedSubmission?.chargilyPaymentId && (
+            {selectedSubmission && selectedSubmission.chargilyPaymentId && (
               <div className="detail-row">
                 <span className="detail-label">{t('transactionId')}:</span>
-                <span className="detail-value">{selectedSubmission!.chargilyPaymentId}</span>
+                <span className="detail-value">{selectedSubmission.chargilyPaymentId}</span>
               </div>
             )}
-            {selectedSubmission?.paymentMethod && (
+            {selectedSubmission && selectedSubmission.paymentMethod && (
               <div className="detail-row">
                 <span className="detail-label">{t('paymentMethod')}:</span>
-                <span className="detail-value">{selectedSubmission!.paymentMethod}</span>
+                <span className="detail-value">{selectedSubmission.paymentMethod}</span>
               </div>
             )}
-            {selectedSubmission?.chargilyAmount !== null && (
+            {selectedSubmission && selectedSubmission.chargilyAmount !== null && (
               <div className="detail-row">
                 <span className="detail-label">{t('paymentAmount')}:</span>
-                <span className="detail-value">{selectedSubmission!.chargilyAmount} DZD</span>
+                <span className="detail-value">{selectedSubmission.chargilyAmount} DZD</span>
               </div>
             )}
-            {selectedSubmission?.failureReason && (
+            {selectedSubmission && selectedSubmission.failureReason && (
               <div className="detail-row">
                 <span className="detail-label">{t('failureReasonTitle')}:</span>
-                <span className="detail-value">{selectedSubmission!.failureReason}</span>
+                <span className="detail-value">{selectedSubmission.failureReason}</span>
               </div>
             )}
           </div>
