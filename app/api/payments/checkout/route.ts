@@ -233,6 +233,12 @@ export async function POST(req: Request) {
       });
     }
 
+    // Diagnostics: confirm key is present (masked) and which base URL is used
+    const keyPrefix = CHARGILY_API_KEY.substring(0, 8);
+    console.log(
+      `[Chargily] API key present: ${CHARGILY_API_KEY.length > 0}, prefix: ${keyPrefix}..., base: ${CHARGILY_API_BASE}`,
+    );
+
     // Create Chargily checkout session
     let chargilyData: any;
     try {
