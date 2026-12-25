@@ -4,6 +4,8 @@
  * Client component. On mount it verifies the admin session (redirects to /login
  * if invalid), then loads stats + submissions and polls every 5 seconds.
  * Auth is handled by the httpOnly session cookie (sent automatically same-origin).
+ * View-only: admins can see submission details but cannot change payment status
+ * from the dashboard (status changes come from the Chargily webhook).
  */
 
 'use client';
@@ -161,7 +163,7 @@ export default function DashboardPage() {
   }, [allSubmissions, currentFilter, currentSearch]);
 
   // ------------------------------------------------------------------
-  // Modal
+  // Modal (view-only details)
   // ------------------------------------------------------------------
   function openModal(sub: Submission) {
     setSelectedSubmission(sub);
@@ -171,39 +173,6 @@ export default function DashboardPage() {
   function closeModal() {
     document.body.style.overflow = '';
     setSelectedSubmission(null);
-  }
-
-  async function updateSubmissionStatus(status: 'accepted' | 'denied' | 'pending') {
-    if (!selectedSubmission) return;
-
-    const confirmMessages = {
-      accepted: t('confirmAccept'),
-      denied: t('confirmDeny'),
-      pending: t('confirmPending'),
-    };
-    if (!confirm(confirmMessages[status])) return;
-
-    try {
-      const response = await fetch(`${API_URL}/api/submissions/${selectedSubmission.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paymentStatus: status }),
-      });
-      if (!response.ok) throw new Error('Failed to update status');
-
-      const updated = await response.json();
-      setAllSubmissions((prev) => prev.map((s) =>
-        s.id === updated.id ? { ...s, paymentStatus: updated.payment_status } : s,
-      ));
-      setSelectedSubmission((prev) =>
-        prev && prev.id === updated.id ? { ...prev, paymentStatus: updated.payment_status } : prev,
-      );
-      closeModal();
-      await loadStats();
-    } catch (error) {
-      console.error('Failed to update status:', error);
-      alert('Failed to update status. Please try again.');
-    }
   }
 
   // ------------------------------------------------------------------
@@ -229,6 +198,8 @@ export default function DashboardPage() {
         <td><span class="status-badge ${getStatusClass(sub.paymentStatus)}">${getStatusLabel(sub.paymentStatus)}</span></td>
         <td>${sub.chargilyPaymentId || '—'}</td>
         <td>${sub.paymentMethod || '—'}</td>
+        <td>${sub.chargilyAmount !== null ? sub.chargilyAmount + ' DZD' : '—'}</td>
+        ${sub.failureReason ? `<td>${escapeHtml(sub.failureReason)}</td>` : '<td>—</td>'}
       </tr>
     `).join('');
 
@@ -255,7 +226,6 @@ export default function DashboardPage() {
           .status-pending { background: #fff3cd; color: #856404; }
           .status-accepted { background: #d4edda; color: #155724; }
           .status-denied { background: #f8d7da; color: #721c24; }
-          .print-proof-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; }
           @media print { .no-print { display: none; } }
         </style>
       </head>
@@ -275,6 +245,8 @@ export default function DashboardPage() {
               <th>${t('statusLabel')}</th>
               <th>${t('transactionId')}</th>
               <th>${t('paymentMethod')}</th>
+              <th>${t('paymentAmount')}</th>
+              <th>${t('failureReasonTitle')}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -412,26 +384,9 @@ export default function DashboardPage() {
             >
               <div className="candidate-info">
                 <h4>{escapeHtml(sub.firstName)} {escapeHtml(sub.lastName)}</h4>
-                <p><strong>{t('dobCol')}:</strong> {formatDate(sub.dateOfBirth)}</p>
-                <p><strong>{t('submittedCol')}:</strong> {formatDate(sub.submittedAt)}</p>
-                {sub.chargilyPaymentId && (
-                  <p><strong>{t('transactionId')}:</strong> {sub.chargilyPaymentId}</p>
-                )}
-                {sub.paymentMethod && (
-                  <p><strong>{t('paymentMethod')}:</strong> {sub.paymentMethod}</p>
-                )}
                 <span className={`status-badge ${getStatusClass(sub.paymentStatus)}`}>
                   {getStatusLabel(sub.paymentStatus)}
                 </span>
-              </div>
-              <div className="candidate-actions">
-                <button
-                  className="btn-view"
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); openModal(sub); }}
-                >
-                  {t('viewDetails')}
-                </button>
               </div>
             </article>
           ))
@@ -460,7 +415,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Candidate Detail Modal */}
+      {/* Candidate Detail Modal (view-only) */}
       <div
         className={`modal ${selectedSubmission ? 'visible' : ''}`}
         id="candidate-modal"
@@ -478,11 +433,7 @@ export default function DashboardPage() {
           <div className="modal-body">
             <div className="detail-row">
               <span className="detail-label">{t('firstName')}</span>
-              <span className="detail-value">{escapeHtml(selectedSubmission?.firstName)}</span>
-            </div>
-            <div className="detail-row">
-              <span className="detail-label">{t('lastName')}</span>
-              <span className="detail-value">{escapeHtml(selectedSubmission?.lastName)}</span>
+              <span className="detail-value">{escapeHtml(selectedSubmission?.firstName)} {escapeHtml(selectedSubmission?.lastName)}</span>
             </div>
             <div className="detail-row">
               <span className="detail-label">{t('dobCol')}</span>
@@ -501,46 +452,31 @@ export default function DashboardPage() {
             {selectedSubmission?.chargilyPaymentId && (
               <div className="detail-row">
                 <span className="detail-label">{t('transactionId')}:</span>
-                <span className="detail-value">{selectedSubmission.chargilyPaymentId}</span>
+                <span className="detail-value">{selectedSubmission!.chargilyPaymentId}</span>
               </div>
             )}
             {selectedSubmission?.paymentMethod && (
               <div className="detail-row">
                 <span className="detail-label">{t('paymentMethod')}:</span>
-                <span className="detail-value">{selectedSubmission.paymentMethod}</span>
+                <span className="detail-value">{selectedSubmission!.paymentMethod}</span>
+              </div>
+            )}
+            {selectedSubmission?.chargilyAmount !== null && (
+              <div className="detail-row">
+                <span className="detail-label">{t('paymentAmount')}:</span>
+                <span className="detail-value">{selectedSubmission!.chargilyAmount} DZD</span>
               </div>
             )}
             {selectedSubmission?.failureReason && (
               <div className="detail-row">
                 <span className="detail-label">{t('failureReasonTitle')}:</span>
-                <span className="detail-value">{selectedSubmission.failureReason}</span>
+                <span className="detail-value">{selectedSubmission!.failureReason}</span>
               </div>
             )}
           </div>
           <div className="modal-actions">
             <button className="btn btn-secondary" id="modal-close-btn" onClick={closeModal}>
               {t('close')}
-            </button>
-            <button
-              className={`btn btn-success ${selectedSubmission?.paymentStatus === 'accepted' ? 'hidden' : ''}`}
-              id="modal-accept-btn"
-              onClick={() => updateSubmissionStatus('accepted')}
-            >
-              {t('acceptBtn')}
-            </button>
-            <button
-              className={`btn btn-danger ${selectedSubmission?.paymentStatus === 'denied' ? 'hidden' : ''}`}
-              id="modal-deny-btn"
-              onClick={() => updateSubmissionStatus('denied')}
-            >
-              {t('denyBtn')}
-            </button>
-            <button
-              className={`btn btn-warning ${selectedSubmission?.paymentStatus === 'pending' ? 'hidden' : ''}`}
-              id="modal-pending-btn"
-              onClick={() => updateSubmissionStatus('pending')}
-            >
-              {t('markPendingBtn')}
             </button>
           </div>
         </div>

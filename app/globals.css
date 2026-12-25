@@ -921,6 +921,8 @@ a {
 
 .candidate-info {
   padding-right: var(--spacing);
+  display: flex;
+  flex-direction: column;
 }
 
 .candidate-info h4 {
@@ -932,12 +934,6 @@ a {
 [dir="rtl"] .candidate-info {
   padding-right: 0;
   padding-left: var(--spacing);
-}
-
-.candidate-info p {
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
-  margin-bottom: 0.15rem;
 }
 
 .candidate-proof {
