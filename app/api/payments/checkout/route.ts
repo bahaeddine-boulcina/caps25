@@ -105,6 +105,12 @@ async function createChargilyCheckout({ firstName, lastName, dateOfBirth, amount
   try {
     data = JSON.parse(responseText);
   } catch {
+    const isHtml = responseText.trim().startsWith('<!DOCTYPE') || responseText.trim().startsWith('<html');
+    if (isHtml) {
+      throw new Error(
+        `Chargily API returned HTML instead of JSON (HTTP ${response.status}). Check CHARGILY_API_BASE — it may be pointing to the wrong URL.`,
+      );
+    }
     throw new Error(
       `Chargily API returned unexpected response (HTTP ${response.status}): ${responseText.substring(0, 200)}`,
     );

@@ -397,6 +397,12 @@ export default function RegistrationPage() {
             <span className="form-feedback" id="date-of-birth-error"></span>
           </div>
 
+          {/* Static price display */}
+          <div className="form-group form-group-full">
+            <label className="form-label">{t('paymentAmount')}</label>
+            <div className="static-price">2000 DZD</div>
+          </div>
+
           {/* Chargily payment button */}
           <div className="form-group form-group-full">
             <button
