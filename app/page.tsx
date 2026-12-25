@@ -403,16 +403,23 @@ export default function RegistrationPage() {
             <div className="static-price">2000 DZD</div>
           </div>
 
-          {/* Chargily payment button */}
+          {/* Chargily payment - image button */}
           <div className="form-group form-group-full">
             <button
               type="button"
               id="chargily-pay-btn"
-              className="btn btn-primary btn-lg btn-block"
+              className="pay-image-btn"
               disabled={submitting}
               onClick={createCheckout}
             >
-              {submitting ? 'Processing…' : t('payWithChargily')}
+              <img
+                src="https://cdn.chargily.com/images/edahabia-logo.png"
+                alt="Pay with Edahabia / CIB"
+                width="220"
+                height="50"
+                loading="lazy"
+              />
+              {submitting && <span className="processing-text">Processing…</span>}
             </button>
             <span className="form-feedback" id="chargily-error" ref={chargilyErrorRef}></span>
           </div>
@@ -423,12 +430,6 @@ export default function RegistrationPage() {
               <div className="h-captcha" id="hcaptcha-widget" ref={hcaptchaWidgetRef}></div>
               <span className="form-feedback" id="hcaptcha-error"></span>
             </div>
-          </div>
-
-          <div className="form-group form-group-full">
-            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={submitting}>
-              {submitting ? 'Processing…' : t('payBtn')}
-            </button>
           </div>
         </div>
 
