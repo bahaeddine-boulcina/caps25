@@ -243,17 +243,6 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     const now = new Date();
 
-    // Task 8: Auto-increment tshirt_number starting from 1
-    const { data: maxTshirt } = await supabaseAdmin
-      .from('submissions')
-      .select('tshirt_number')
-      .not('tshirt_number', 'is', null)
-      .order('tshirt_number', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const tshirtNumber = (maxTshirt?.tshirt_number ?? 0) + 1;
-
     // Build success/failure URLs with submission_id so the return pages can show details
     const successUrl = `${APP_URL}/success?submission_id=${id}`;
     const failureUrl = `${APP_URL}/failure?submission_id=${id}`;
@@ -269,7 +258,7 @@ export async function POST(req: Request) {
       chargily_amount: amountNum,
       email: email || null,
       phone: phone || null,
-      tshirt_number: tshirtNumber,
+      tshirt_number: null,
     });
 
     if (insertError) {
@@ -338,7 +327,6 @@ export async function POST(req: Request) {
           chargilyCheckoutId: chargilyData.id,
           email,
           phone,
-          tshirtNumber,
         },
       },
       { status: 201 },

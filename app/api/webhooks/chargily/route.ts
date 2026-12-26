@@ -65,10 +65,28 @@ export async function POST(req: Request) {
       return NextResponse.json({ received: true, status: newStatus });
     }
 
+    // Task: Only accepted submissions get a t-shirt number (auto-incremented).
+    // Pending/denied submissions keep tshirt_number = null.
+    let tshirtNumber: number | null = null;
+
+    if (newStatus === 'accepted') {
+      // Find the highest t-shirt number among accepted submissions
+      const { data: maxTshirt } = await supabaseAdmin
+        .from('submissions')
+        .select('tshirt_number')
+        .eq('payment_status', 'accepted')
+        .not('tshirt_number', 'is', null)
+        .order('tshirt_number', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      tshirtNumber = (maxTshirt?.tshirt_number ?? 0) + 1;
+    }
+
     const updatePayload: any = {
       payment_status: newStatus,
       chargily_payment_id: paymentId,
       chargily_paid_at: new Date().toISOString(),
+      tshirt_number: tshirtNumber,
     };
 
     if (paymentMethod) {
